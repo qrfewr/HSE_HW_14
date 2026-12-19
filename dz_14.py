@@ -8,6 +8,7 @@ import ipaddress
 import smtplib
 import ssl
 from email.message import EmailMessage
+import time
 
 base_dir = Path(__file__).resolve().parent
 log_path = base_dir / "logs" / "eve.json"
@@ -136,10 +137,16 @@ for event_line in events:
 			if address.is_global and not address.is_multicast:
 				public_ips.add(ip)
 
-for ip in public_ips:
-	result = check_ip_virustotal(ip, VIRUS_KEY)
-	vt_by_ip[ip] = result
+for i, ip in enumerate(sorted(public_ips)):
+	if i > 0 and i % 4 == 0:
+		time.sleep(61)
 
+	try:
+		result = check_ip_virustotal(ip, VIRUS_KEY)
+		vt_by_ip[ip] = result
+
+	except requests.exceptions.RequestException as error:
+		print(f"Ошибка проверки {ip}: {error}")
 for cve_id in cve_ids:
 	document = documents.get(f"NVD:{cve_id}")
 	if not document:
