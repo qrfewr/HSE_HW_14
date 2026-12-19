@@ -1,8 +1,8 @@
 import pandas as pd
 import requests
-import matplotlib
+import matplotlib.pyplot as plt
 import json
-import seaborn
+import seaborn as sns
 from pathlib import Path
 import ipaddress
 import smtplib
@@ -34,7 +34,7 @@ def check_ip_virustotal(ip, API_KEY):
 	response.raise_for_status()
 	return response.json()
 
-def get_vulnerabilities(cve_id, API_KEY,):
+def get_vulnerabilities(cve_id, API_KEY):
 	url = "https://vulners.com/api/v3/search/id/"
 	headers = {"X-Api-Key": API_KEY}
 	payload = {"id": [f"NVD:{cve_id}" for cve_id in cve_ids],"fields": ["id", "title", "description","cvss", "cvss3", "href"]}
@@ -122,7 +122,6 @@ cve_info = {}
 vt_by_ip = {}
 vt_stats = {}
 vulners_result = get_vulnerabilities(cve_ids, VULNER_KEY)
-print(json.dumps(vulners_result, indent=2, ensure_ascii=True))
 
 documents = vulners_result
 if "data" in vulners_result:
@@ -139,10 +138,12 @@ for event_line in events:
 for ip in public_ips:
 	result = check_ip_virustotal(ip, VIRUS_KEY)
 	vt_by_ip[ip] = result
-	print(json.dumps(result, indent=2, ensure_ascii=True))
 
 for cve_id in cve_ids:
-	document = documents[f"NVD:{cve_id}"]
+	document = documents.get(f"NVD:{cve_id}")
+	if not document:
+    print(f"Не удалось получить данные для {cve_id}")
+    continue
 	cvss3 = (document.get("cvss3") or {}).get("cvssV3") or {}
 	cvss = document.get("cvss") or {}
 	score = cvss3.get("baseScore")
@@ -176,9 +177,34 @@ if alerts:
 else:
 	print("Анализ завершён. По заданным правилам предупреждений нет.")
 
+report = {"summary": {"log_events": len(events),"dns_events": len(dns_analysis),"checked_ips": len(vt_stats),"alerts": len(alerts),},
+	"allowed_dns": sorted(allowed_dns),"vulnerabilities": cve_info,"ip_reputation": vt_stats,"dns_analysis": dns_analysis,"alerts": alerts}
+report_path = base_dir / "report.json"
+with report_path.open("w", encoding="utf-8") as report_file:
+	json.dump(report,report_file,ensure_ascii=False,indent=2,allow_nan=False,)
+
+cvss_df = pd.DataFrame([{"cve": cve_id, "cvss": info["cvss"]}for cve_id, info in cve_info.items()],columns=["cve", "cvss"],)
+cvss_df = (cvss_df.dropna(subset=["cvss"]).sort_values("cvss", ascending=False))
+
+if cvss_df.empty:
+	raise ValueError("Нет доступных оценок CVSS для графика")
+sns.set_theme(style="whitegrid")
+fig, ax = plt.subplots(figsize=(9, 5))
+sns.barplot(data=cvss_df,x="cve",y="cvss",color="#4c72b0",ax=ax)
+ax.set(title="CVSS выбранных CVE — контекст DNS",xlabel="Идентификатор CVE",ylabel="Оценка CVSS",ylim=(0, 10.5))
+
+for container in ax.containers:
+	ax.bar_label(container, fmt="%.1f", padding=3)
+
+fig.tight_layout()
+chart_path = base_dir / "cvss_chart.png"
+fig.savefig(chart_path, dpi=160)
+plt.close(fig)
+print("Сохранены report.json и cvss_chart.png")
+
 if alerts:
 	sender = input("Твой Gmail: ").strip()
 	recipient = input("Почта получателя: ").strip()
 	app_password = input("Пароль приложения: ").replace(" ", "")
-	send_gmail_report(sender, recipient, app_password, alerts, dns_analysis)
+	send_gmail_report(sender, recipient, app_password, alerts, report)
 	print("SMTP-сервер принял письмо к отправке.")

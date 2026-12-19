@@ -1,0 +1,265 @@
+{
+  "summary": {
+    "log_events": 19,
+    "dns_events": 9,
+    "checked_ips": 5,
+    "alerts": 1
+  },
+  "allowed_dns": [
+    "8.8.4.4",
+    "8.8.8.8"
+  ],
+  "vulnerabilities": {
+    "CVE-2017-11779": {
+      "cvss": 8.1,
+      "cvss_source": "NVD",
+      "cvss_version": "3.0",
+      "description": "The Microsoft Windows Domain Name System (DNS) DNSAPI.dll on Microsoft Windows 8.1, Windows Server 2012 R2, Windows RT 8.1, Windows 10 Gold, 1511, 1607, and 1703, and Windows Server 2016 allows a remote code execution vulnerability when it fails to properly handle DNS responses, aka \"Windows DNSAPI Remote Code Execution Vulnerability\".",
+      "href": "https://web.nvd.nist.gov/view/vuln/detail?vulnId=CVE-2017-11779"
+    },
+    "CVE-2023-32067": {
+      "cvss": 7.5,
+      "cvss_source": "NVD",
+      "cvss_version": "3.1",
+      "description": "c-ares is an asynchronous resolver library. c-ares is vulnerable to denial of service. If a target resolver sends a query, the attacker forges a malformed UDP packet with a length of 0 and returns them to the target resolver. The target resolver erroneously interprets the 0 length as a graceful shutdown of the connection. This issue has been patched in version 1.19.1.",
+      "href": "https://web.nvd.nist.gov/view/vuln/detail?vulnId=CVE-2023-32067"
+    },
+    "CVE-2017-14491": {
+      "cvss": 9.8,
+      "cvss_source": "NVD",
+      "cvss_version": "3.1",
+      "description": "Heap-based buffer overflow in dnsmasq before 2.78 allows remote attackers to cause a denial of service (crash) or execute arbitrary code via a crafted DNS response.",
+      "href": "https://web.nvd.nist.gov/view/vuln/detail?vulnId=CVE-2017-14491"
+    }
+  },
+  "ip_reputation": {
+    "8.4.4.8": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 36,
+      "harmless": 56,
+      "timeout": 0
+    },
+    "8.8.8.8": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 38,
+      "harmless": 54,
+      "timeout": 0
+    },
+    "95.181.181.68": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 37,
+      "harmless": 55,
+      "timeout": 0
+    },
+    "62.83.89.144": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 92,
+      "harmless": 0,
+      "timeout": 0
+    },
+    "162.159.133.234": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 36,
+      "harmless": 56,
+      "timeout": 0
+    }
+  },
+  "dns_analysis": [
+    {
+      "timestamp": "2026-11-25T18:52:19.053944+0300",
+      "flow_id": 1076113273480323,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "8.8.8.8.in-addr.arpa"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.761214+0300",
+      "flow_id": 1017590389383029,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "data-d4.bmtr.org"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.104918+0300",
+      "flow_id": 1013570768362887,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "example.com"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.161686+0300",
+      "flow_id": 975911344822066,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "example.com"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.103117+0300",
+      "flow_id": 1076113273480323,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "8.8.8.8.in-addr.arpa"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.809948+0300",
+      "flow_id": 1017590389383029,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "data-d4.bmtr.org"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.154792+0300",
+      "flow_id": 1013570768362887,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "example.com"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": [
+        "8.47.69.7",
+        "8.6.112.7"
+      ]
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.214719+0300",
+      "flow_id": 975911344822066,
+      "dns_server": "8.8.8.8",
+      "domains": [
+        "example.com"
+      ],
+      "risk_score": 1.0,
+      "risk_level": "низкий",
+      "reasons": [],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": [
+        "2a06:98c1:3122:8000:0000:0000:0000:0007",
+        "2a06:98c1:3123:8000:0000:0000:0000:0007"
+      ]
+    },
+    {
+      "timestamp": "2026-11-25T18:52:19.761279+0300",
+      "flow_id": 1017870207690866,
+      "dns_server": "8.4.4.8",
+      "domains": [
+        "data-d4.bmtr.org"
+      ],
+      "risk_score": 3.0,
+      "risk_level": "средний",
+      "reasons": [
+        "DNS-сервер вне разрешённого списка"
+      ],
+      "related_cves": [
+        "CVE-2017-11779",
+        "CVE-2023-32067",
+        "CVE-2017-14491"
+      ],
+      "max_related_cvss": 9.8,
+      "cve_relation": "dns_protocol_context",
+      "software_confirmed": false,
+      "vt_unchecked_ips": []
+    }
+  ],
+  "alerts": [
+    "Риск: 3.0/10 (средний). DNS-сервер: 8.4.4.8. Домены: data-d4.bmtr.org. Причины: DNS-сервер вне разрешённого списка."
+  ]
+}
