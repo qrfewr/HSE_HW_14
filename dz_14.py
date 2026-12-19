@@ -5,13 +5,17 @@ import json
 import seaborn
 from pathlib import Path
 import ipaddress
+import smtplib
+import ssl
+from email.message import EmailMessage
 
 base_dir = Path(__file__).resolve().parent
 log_path = base_dir / "logs" / "eve.json"
-API_KEY_VIRUS = input("Введите свой api ключ virustotal: ").stirp()
-API_KEY_VULNERS = input("Введите свой api ключ vulners: ").stirp()
 
+VIRUS_KEY = input("Введите свой api key virustotal: ")
+VULNER_KEY = input("Введите свой api key vulners: ")
 events = []
+alerts = []
 cve_ids = [
 	"CVE-2017-11779", # Windows DNS Client
 	"CVE-2023-32067", # c-ares
@@ -23,17 +27,17 @@ with log_path.open(encoding="utf-8") as log_file:
 		if line.strip():
 			events.append(json.loads(line))
 
-def check_ip_virustotal(ip, YOUR_API_KEY):
+def check_ip_virustotal(ip, API_KEY):
 	url = f"https://www.virustotal.com/api/v3/ip_addresses/{ip}"
-	headers = {"accept": "application/json", "x-apikey": YOUR_API_KEY,}
+	headers = {"accept": "application/json", "x-apikey": API_KEY,}
 	response = requests.get(url, headers=headers, timeout=15)
 	response.raise_for_status()
 	return response.json()
 
-def get_vulnerabilities(cve_ids, api_key):
+def get_vulnerabilities(cve_id, API_KEY,):
 	url = "https://vulners.com/api/v3/search/id/"
-	headers = {"X-Api-Key": api_key,}
-	payload = {"id": cve_ids, "fields": ["id", "title", "description","cvss", "cvss3", "href"]}
+	headers = {"X-Api-Key": API_KEY}
+	payload = {"id": [f"NVD:{cve_id}" for cve_id in cve_ids],"fields": ["id", "title", "description","cvss", "cvss3", "href"]}
 	response = requests.post(url,headers=headers,json=payload,timeout=15)
 	response.raise_for_status()
 	return response.json()
@@ -97,11 +101,27 @@ def analyze_dns_risk(events, cve_info, vt_stats, allowed_dns):
 		})
 	return findings
 
+def send_gmail_report(sender, recipient, app_password, alerts, report):
+	message = EmailMessage()
+	message["From"] = sender
+	message["To"] = recipient
+	message["Subject"] = "Мониторинг угроз: предупреждения"
+	message.set_content("Результаты анализа:\n\n" + "\n\n".join(alerts))
+	attachment = json.dumps(report, indent=2, ensure_ascii=False).encode("utf-8")
+	message.add_attachment(attachment,maintype="application",subtype="json",filename="report.json")
+	with smtplib.SMTP_SSL(
+		"smtp.gmail.com",
+		465,context=ssl.create_default_context(),
+		timeout=20,
+	) as server: 
+		server.login(sender, app_password)
+		server.send_message(message)
+
 public_ips = set()
 cve_info = {}
 vt_by_ip = {}
 vt_stats = {}
-vulners_result = get_vulnerabilities(cve_ids, API_KEY_VULNERS)
+vulners_result = get_vulnerabilities(cve_ids, VULNER_KEY)
 print(json.dumps(vulners_result, indent=2, ensure_ascii=True))
 
 documents = vulners_result
@@ -117,12 +137,12 @@ for event_line in events:
 				public_ips.add(ip)
 
 for ip in public_ips:
-	result = check_ip_virustotal(ip, API_KEY_VIRUS)
+	result = check_ip_virustotal(ip, VIRUS_KEY)
 	vt_by_ip[ip] = result
 	print(json.dumps(result, indent=2, ensure_ascii=True))
 
 for cve_id in cve_ids:
-	document = documents[cve_id]
+	document = documents[f"NVD:{cve_id}"]
 	cvss3 = (document.get("cvss3") or {}).get("cvssV3") or {}
 	cvss = document.get("cvss") or {}
 	score = cvss3.get("baseScore")
@@ -130,7 +150,35 @@ for cve_id in cve_ids:
 	if score is None:
 		score = cvss.get("score")
 		version = cvss.get("version")
-	cve_info[cve_id] = {"cvss": score,"cvss_version": version,"description": document.get("description"),"href": document.get("href")}
+	cve_info[cve_id] = {"cvss": score, "cvss_source": "NVD", "cvss_version": version,"description": document.get("description"),"href": document.get("href")}
 
 for ip, response in vt_by_ip.items():
 	vt_stats[ip] = (response["data"]["attributes"]["last_analysis_stats"])
+
+allowed_dns = {"8.8.8.8", "8.8.4.4"}
+dns_analysis = analyze_dns_risk(events,cve_info,vt_stats,allowed_dns)
+
+for finding in dns_analysis:
+	if not finding["reasons"]:
+		continue
+	message = (
+		f"Риск: {finding['risk_score']}/10 "
+		f"({finding['risk_level']}). "
+		f"DNS-сервер: {finding['dns_server']}. "
+		f"Домены: {', '.join(finding['domains'])}. "
+		f"Причины: {'; '.join(finding['reasons'])}."
+	)
+	alerts.append(message)
+	print(message)
+
+if alerts:
+	print(f"Анализ завершён. Предупреждений: {len(alerts)}")
+else:
+	print("Анализ завершён. По заданным правилам предупреждений нет.")
+
+if alerts:
+	sender = input("Твой Gmail: ").strip()
+	recipient = input("Почта получателя: ").strip()
+	app_password = input("Пароль приложения: ").replace(" ", "")
+	send_gmail_report(sender, recipient, app_password, alerts, dns_analysis)
+	print("SMTP-сервер принял письмо к отправке.")
