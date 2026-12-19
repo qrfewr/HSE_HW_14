@@ -3,7 +3,7 @@
     "log_events": 19,
     "dns_events": 9,
     "checked_ips": 5,
-    "alerts": 1
+    "alerts": 9
   },
   "allowed_dns": [
     "8.8.4.4",
@@ -33,18 +33,25 @@
     }
   },
   "ip_reputation": {
-    "8.4.4.8": {
+    "62.83.89.144": {
+      "malicious": 0,
+      "suspicious": 0,
+      "undetected": 92,
+      "harmless": 0,
+      "timeout": 0
+    },
+    "8.8.8.8": {
+      "malicious": 1,
+      "suspicious": 0,
+      "undetected": 38,
+      "harmless": 53,
+      "timeout": 0
+    },
+    "162.159.133.234": {
       "malicious": 0,
       "suspicious": 0,
       "undetected": 36,
       "harmless": 56,
-      "timeout": 0
-    },
-    "8.8.8.8": {
-      "malicious": 0,
-      "suspicious": 0,
-      "undetected": 38,
-      "harmless": 54,
       "timeout": 0
     },
     "95.181.181.68": {
@@ -54,14 +61,7 @@
       "harmless": 55,
       "timeout": 0
     },
-    "62.83.89.144": {
-      "malicious": 0,
-      "suspicious": 0,
-      "undetected": 92,
-      "harmless": 0,
-      "timeout": 0
-    },
-    "162.159.133.234": {
+    "8.4.4.8": {
       "malicious": 0,
       "suspicious": 0,
       "undetected": 36,
@@ -77,9 +77,11 @@
       "domains": [
         "8.8.8.8.in-addr.arpa"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -88,7 +90,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.761214+0300",
@@ -97,9 +100,11 @@
       "domains": [
         "data-d4.bmtr.org"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -108,7 +113,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.104918+0300",
@@ -117,9 +123,11 @@
       "domains": [
         "example.com"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -128,7 +136,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.161686+0300",
@@ -137,9 +146,11 @@
       "domains": [
         "example.com"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -148,7 +159,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.103117+0300",
@@ -157,9 +169,11 @@
       "domains": [
         "8.8.8.8.in-addr.arpa"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -168,7 +182,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.809948+0300",
@@ -177,9 +192,11 @@
       "domains": [
         "data-d4.bmtr.org"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -188,7 +205,8 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.154792+0300",
@@ -197,9 +215,11 @@
       "domains": [
         "example.com"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -211,7 +231,8 @@
       "vt_unchecked_ips": [
         "8.47.69.7",
         "8.6.112.7"
-      ]
+      ],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.214719+0300",
@@ -220,9 +241,11 @@
       "domains": [
         "example.com"
       ],
-      "risk_score": 1.0,
-      "risk_level": "низкий",
-      "reasons": [],
+      "risk_score": 7.0,
+      "risk_level": "высокий",
+      "reasons": [
+        "Связанный IP отмечен VirusTotal как malicious"
+      ],
       "related_cves": [
         "CVE-2017-11779",
         "CVE-2023-32067",
@@ -234,7 +257,8 @@
       "vt_unchecked_ips": [
         "2a06:98c1:3122:8000:0000:0000:0000:0007",
         "2a06:98c1:3123:8000:0000:0000:0000:0007"
-      ]
+      ],
+      "action": "Срочное уведомление"
     },
     {
       "timestamp": "2026-11-25T18:52:19.761279+0300",
@@ -256,10 +280,19 @@
       "max_related_cvss": 9.8,
       "cve_relation": "dns_protocol_context",
       "software_confirmed": false,
-      "vt_unchecked_ips": []
+      "vt_unchecked_ips": [],
+      "action": "Уведомление"
     }
   ],
   "alerts": [
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: 8.8.8.8.in-addr.arpa. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: data-d4.bmtr.org. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: example.com. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: example.com. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: 8.8.8.8.in-addr.arpa. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: data-d4.bmtr.org. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: example.com. Причины: Связанный IP отмечен VirusTotal как malicious.",
+    "[СРОЧНО] Риск: 7.0/10 (высокий). DNS-сервер: 8.8.8.8. Домены: example.com. Причины: Связанный IP отмечен VirusTotal как malicious.",
     "Риск: 3.0/10 (средний). DNS-сервер: 8.4.4.8. Домены: data-d4.bmtr.org. Причины: DNS-сервер вне разрешённого списка."
   ]
 }

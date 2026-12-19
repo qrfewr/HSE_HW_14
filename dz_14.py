@@ -34,7 +34,7 @@ def check_ip_virustotal(ip, API_KEY):
 	response.raise_for_status()
 	return response.json()
 
-def get_vulnerabilities(cve_id, API_KEY):
+def get_vulnerabilities(cve_ids, API_KEY):
 	url = "https://vulners.com/api/v3/search/id/"
 	headers = {"X-Api-Key": API_KEY}
 	payload = {"id": [f"NVD:{cve_id}" for cve_id in cve_ids],"fields": ["id", "title", "description","cvss", "cvss3", "href"]}
@@ -79,7 +79,8 @@ def analyze_dns_risk(events, cve_info, vt_stats, allowed_dns):
 			reasons.append("Связанный IP отмечен VirusTotal как suspicious")
 		risk = round(min(risk, 10), 1)
 		level = (
-			"высокий" if risk >= 6
+			"критический" if risk >= 9
+			else "высокий" if risk >= 6
 			else "средний" if risk >= 3
 			else "низкий"
 		)
@@ -142,8 +143,8 @@ for ip in public_ips:
 for cve_id in cve_ids:
 	document = documents.get(f"NVD:{cve_id}")
 	if not document:
-    print(f"Не удалось получить данные для {cve_id}")
-    continue
+		print(f"Не удалось получить данные для {cve_id}")
+		continue
 	cvss3 = (document.get("cvss3") or {}).get("cvssV3") or {}
 	cvss = document.get("cvss") or {}
 	score = cvss3.get("baseScore")
@@ -160,6 +161,7 @@ allowed_dns = {"8.8.8.8", "8.8.4.4"}
 dns_analysis = analyze_dns_risk(events,cve_info,vt_stats,allowed_dns)
 
 for finding in dns_analysis:
+	level = finding["risk_level"]
 	if not finding["reasons"]:
 		continue
 	message = (
@@ -169,8 +171,29 @@ for finding in dns_analysis:
 		f"Домены: {', '.join(finding['domains'])}. "
 		f"Причины: {'; '.join(finding['reasons'])}."
 	)
+
+	if level == "низкий":
+		finding["action"] = "Запись в отчёт"
+		continue
+
+	elif level == "средний":
+		finding["action"] = "Уведомление"
+
+	elif level == "высокий":
+		finding["action"] = "Срочное уведомление"
+		message = f"[СРОЧНО] {message}"
+
+	elif level == "критический":
+		finding["action"] = "Имитация блокировки и уведомление"
+		message = (
+			f"[КРИТИЧЕСКИЙ] {message}\n"
+			f"[ИМИТАЦИЯ] Блокировка доменов: {', '.join(finding['domains'])}\n"
+			f"[ИМИТАЦИЯ] Блокировка DNS-сервера: {finding['dns_server']}"
+		)
+
 	alerts.append(message)
 	print(message)
+
 
 if alerts:
 	print(f"Анализ завершён. Предупреждений: {len(alerts)}")
@@ -183,24 +206,47 @@ report_path = base_dir / "report.json"
 with report_path.open("w", encoding="utf-8") as report_file:
 	json.dump(report,report_file,ensure_ascii=False,indent=2,allow_nan=False,)
 
+risk_df = pd.DataFrame(dns_analysis, columns=["risk_level", "reasons"])
+risk_df = risk_df[risk_df["reasons"].str.len() > 0]
 cvss_df = pd.DataFrame([{"cve": cve_id, "cvss": info["cvss"]}for cve_id, info in cve_info.items()],columns=["cve", "cvss"],)
 cvss_df = (cvss_df.dropna(subset=["cvss"]).sort_values("cvss", ascending=False))
+risk_counts = risk_df["risk_level"].value_counts()
+levels = ["низкий", "средний", "высокий", "критический"]
+risk_counts = risk_counts.reindex(levels, fill_value=0)
+print(risk_counts)
 
 if cvss_df.empty:
 	raise ValueError("Нет доступных оценок CVSS для графика")
+
 sns.set_theme(style="whitegrid")
 fig, ax = plt.subplots(figsize=(9, 5))
-sns.barplot(data=cvss_df,x="cve",y="cvss",color="#4c72b0",ax=ax)
-ax.set(title="CVSS выбранных CVE — контекст DNS",xlabel="Идентификатор CVE",ylabel="Оценка CVSS",ylim=(0, 10.5))
+sns.barplot(data=cvss_df,x="cve",y="cvss",color="#4c72b0",ax=ax,)
+ax.set(title="CVSS выбранных CVE — контекст DNS",xlabel="Идентификатор CVE",ylabel="Оценка CVSS",ylim=(0, 10.5),)
+
+for container in ax.containers:
+    ax.bar_label(container, fmt="%.1f", padding=3)
+fig.tight_layout()
+chart_path = base_dir / "cvss_chart.png"
+fig.savefig(chart_path, dpi=160)
+plt.close(fig)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+colors = {
+	"низкий": "#32965D",
+	"средний": "#EABF32",
+	"высокий": "#EF8134",
+	"критический": "#D13D49"}
+sns.set_theme(style="whitegrid")
+sns.barplot(x=risk_counts.index,y=risk_counts.values,hue=risk_counts.index,palette=colors,legend=False,ax=ax)
+ax.set(title="Распределение угроз по уровням риска",xlabel="Уровень риска",ylabel="Количество событий",ylim=(0, max(1, risk_counts.max()) * 1.15))
 
 for container in ax.containers:
 	ax.bar_label(container, fmt="%.1f", padding=3)
 
 fig.tight_layout()
-chart_path = base_dir / "cvss_chart.png"
-fig.savefig(chart_path, dpi=160)
+fig.savefig(base_dir / "risk_distribution.png", dpi=160)
 plt.close(fig)
-print("Сохранены report.json и cvss_chart.png")
+print("Сохранены report.json, cvss_chart.png и risk_distribution.png")
 
 if alerts:
 	sender = input("Твой Gmail: ").strip()
